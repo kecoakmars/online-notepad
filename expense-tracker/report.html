@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Pengeluaran</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #ccc; padding: 0.5rem; text-align: left; }
+    th { background: #f0f0f0; }
+    .summary { margin-bottom: 1rem; font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+  <h1>Laporan Pengeluaran</h1>
+
+  <div class="summary">
+    <p>Total Pengeluaran: <span id="total">0</span> IDR</p>
+    <p>Jumlah Transaksi: <span id="count">0</span></p>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Jenis</th>
+        <th>Jumlah</th>
+        <th>Tanggal</th>
+      </tr>
+    </thead>
+    <tbody id="expenseTable"></tbody>
+  </table>
+
+  <a href="index.html" style="margin-top:1rem; display:inline-block; color: #007bff;">Kembali ke Pencatat</a>
+
+  <script>
+    function loadExpenses() {
+      const stored = localStorage.getItem('expenses');
+      return stored ? JSON.parse(stored) : [];
+    }
+    function renderReport() {
+      const expenses = loadExpenses();
+      const totalEl = document.getElementById('total');
+      const countEl = document.getElementById('count');
+      const tableBody = document.getElementById('expenseTable');
+
+      let total = 0;
+      countEl.textContent = expenses.length;
+
+      // Clear existing rows
+      tableBody.innerHTML = '';
+
+      // Sort by date descending maybe
+      const sorted = expenses.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      sorted.forEach(e => {
+        total += e.amount;
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${e.name}</td><td>Rp ${e.amount.toLocaleString()}</td><td>${e.date}</td>`;
+        tableBody.appendChild(row);
+      });
+
+      totalEl.textContent = total.toLocaleString();
+    }
+    renderReport();
+  </script>
+</body>
+</html>
